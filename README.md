@@ -4,7 +4,7 @@ RSI-1 is a synth for the M-VAVE FM-1 and for the browser. Switch it on and a son
 
 > **Not yet tried on a real FM-1.** The firmware boots, plays, draws and saves in [fm1-emu](https://github.com/joakimeriksson/fm1-emu), with both flash chips (P25Q80 and UC25HQ80) and with measured instruction timing. Back up your factory flash before you install it. The FM-1 has one flash bank; if an install is cut off, hold **OCT-** at power-on for the USB rescue (on one FM-1 that screen did not appear with 6 Snowflake 7, on this same platform, so have a computer at hand). Installing custom firmware is at your own risk.
 
-**Install it:** download [rsi-fm1.fwsc](https://github.com/sfrey/rsi-1/releases/latest/download/rsi-fm1.fwsc) and open it in [fm-static](https://seajaysec.github.io/fm-static/) (Chrome or Edge on a computer, no Python).
+**Install it:** download [rsi-fm1.fwsc](https://github.com/sfrey/rsi-1/raw/main/download/rsi-fm1.fwsc) and open it in [fm-static](https://seajaysec.github.io/fm-static/) (Chrome or Edge on a computer, no Python).
 
 ## How it improves itself
 
@@ -96,6 +96,7 @@ The page records what it plays, up to ten minutes, as MP3 at 192 kbit/s. The dow
 
     tools/get_toolchain.sh        # JieLi's compiler
     ./build.sh                    # build/rsi-fm1.fwsc, needs the AC79 SDK in ~/fw-AC79_AIoT_SDK
+    cp build/rsi-fm1.fwsc download/   # the copy that the page and this README link to
     web/build_wasm.sh             # build/rsi-1.html, one file, with the firmware as a download: run ./build.sh first
     tests/run_tests.sh
     python3 tools/fm1_install.py build/rsi-fm1.fwsc    # or open the .fwsc in https://seajaysec.github.io/fm-static/ (Chrome or Edge, no Python)

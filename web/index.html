@@ -50,7 +50,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--new);margin:0}
 @media(min-width:860px){#hero .in{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}.two,.ctls{grid-template-columns:1fr 1fr}#keys button{height:112px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main>
-<section id="top" class="dark"><div class="in row"><a class="btn" id="fwgh" hidden href="https://github.com/sfrey/rsi-1/releases/latest/download/rsi-fm1.fwsc" target="_blank" rel="noopener">Get FM-1 firmware</a><button id="fw">Get FM-1 firmware</button><button id="how">Install help</button><button id="fwzip" hidden>As a zip</button><span class="soft" id="fwnote" aria-live="polite">Version @@FWVER@@ beta, <span id="fwkind">.fwsc file</span></span></div></section>
+<section id="top" class="dark"><div class="in row"><a class="btn" id="fwgh" hidden href="https://github.com/sfrey/rsi-1/raw/main/download/rsi-fm1.fwsc" target="_blank" rel="noopener">Get FM-1 firmware</a><button id="fw">Get FM-1 firmware</button><button id="how">Install help</button><button id="fwzip" hidden>As a zip</button><span class="soft" id="fwnote" aria-live="polite">Version @@FWVER@@ beta, <span id="fwkind">.fwsc file</span></span></div></section>
 <section id="hero"><div class="in">
  <canvas id="disc" role="img" aria-label="The song drawn as growth rings. Each ring is one version; the loop runs clockwise."></canvas>
  <div class="stack">
@@ -308,7 +308,7 @@ async function saveFile(name,data){if(inClaude){const d=await claude.use('downlo
 async function save(kind){if(!tape||!tape.done)return;const name=tape.name+'.'+kind,data=kind==='wav'?wavBlob():new Blob(tape.mp3,{type:'audio/mpeg'});
  try{await saveFile(name,data);note('Saved '+name)}
  catch(e){note(e&&e.code==='declined'?'Not saved. The recording is still here.':'This viewer can’t save files. The recording is still here.')}}
-/* ---- the firmware travels as a zip with one file in it. Claude's viewer can't save a .fwsc: there the button links to the release, and the zip is the spare */
+/* ---- the firmware travels as a zip with one file in it. Claude's viewer can't save a .fwsc: there the button links to the copy in the repo (download/), and the zip is the spare */
 async function fwsc(z){const v=new DataView(z.buffer),at=30+v.getUint16(26,true)+v.getUint16(28,true),n=v.getUint32(18,true);
  return new Response(new Blob([z.subarray(at,at+n)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()}
 if(inClaude){$('fw').hidden=true;$('fwgh').hidden=$('fwzip').hidden=false;$('fwkind').textContent='.fwsc file from GitHub, sign in there first'}
