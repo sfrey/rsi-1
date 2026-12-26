@@ -14,17 +14,47 @@ typedef struct {
     uint8_t ring;                               /* chords let ring after their time: 0 = short */
     uint8_t open;                               /* chords as a low root and fifth through the fuzz, the third clean above them */
     uint8_t slide;                              /* the lead glides up into its notes, from this many 40ths of a semitone below */
-    uint8_t kit;                                /* 0: the small dry drums, one bar over and over; 1: the big ones, which vary; 2: a bossa player's */
+    uint8_t kit;                                /* 0: the small dry drums, one bar over and over; 1: the big ones, which vary; 2: a bossa player's; 3 and up: DKIT */
 } manner_t;
 static const manner_t MANNER[NSTYLE] = {
-    {64, 64, 64, 64, 64, 0, 0, 0, 0, 0, 0, 0}, {64, 64, 64, 64, 64, 0, 0, 0, 0, 0, 0, 0}, {64, 64, 64, 64, 64, 0, 0, 0, 0, 0, 0, 0},
-    {64, 64, 64, 64, 64, 0, 0, 0, 0, 0, 0, 0}, {64, 64, 64, 64, 64, 0, 0, 0, 0, 0, 0, 0}, {64, 64, 64, 64, 64, 0, 0, 0, 0, 0, 0, 0},
+    {64, 64, 64, 47, 64, 0, 0, 0, 0, 0, 0, 3},        /* House */
+    {64, 64, 64, 56, 64, 0, 0, 0, 0, 0, 0, 4},        /* Dub */
+    {64, 64, 64, 46, 64, 0, 0, 0, 0, 0, 0, 5},        /* Electro */
+    {64, 64, 64, 64, 64, 0, 0, 0, 0, 0, 0, 0}, {64, 64, 64, 64, 64, 0, 0, 0, 0, 0, 0, 0},   /* Pop, Drift */
+    {64, 64, 64, 56, 64, 0, 0, 0, 0, 0, 0, 6},        /* Boogie */
     {58, 44, 60, 29, 120, 200, 48, 2, 1, 1, 16, 1},   /* Shoegaze: a wall of bent, fuzzed guitars, the tune and the drums behind it */
     {58, 70, 60, 31, 130, 0, 50, 4, 1, 0, 14, 1},      /* Dream pop */
-    {58, 66, 68, 60, 64, 0, 30, 4, 0, 0, 0, 0},       /* Motorik */
+    {58, 66, 68, 50, 64, 0, 30, 4, 0, 0, 0, 7},       /* Motorik */
     {60, 70, 66, 36, 84, 0, 36, 4, 1, 0, 0, 1},       /* Synthwave */
     {60, 62, 70, 38, 92, 0, 24, 8, 0, 0, 14, 1},       /* Trip hop */
-    {64, 66, 62, 72, 56, 0, 0, 0, 0, 0, 0, 2},        /* Bossa */
+    {64, 66, 62, 47, 56, 0, 0, 0, 0, 0, 0, 2},        /* Bossa */
+};
+/* the kits made for one style each: how the drums sound, and what their player does with the composer's bar */
+enum { D_SNARE = 1, D_CLAP = 2, D_RIM = 4 };
+typedef struct {
+    uint8_t k_hz, k_drop, k_dec, k_drive, k_click;  /* kick: pitch, how far it falls to it, decay (more is shorter), drive /8, beater */
+    uint8_t back, s_hz, s_dec, s_level;         /* what plays the snare's part (D_), and the snare: pitch / 2, decay, level /16 */
+    uint8_t h_shut, h_open, hat[4];             /* hat decays; how hard on each 16th of a beat */
+    uint16_t open;                              /* the 16ths whose hat rings */
+    uint8_t open_bars;                          /* 1: in every bar; 2: in every other */
+    uint8_t between;                            /* soft hats of the player's own in the gaps, 0 = none */
+    uint8_t shake;                              /* a shaker in 16ths, 0 = none */
+    uint8_t ghost;                              /* how hard the snare hits off the beat, /256 */
+    uint8_t loose;                              /* a hand's unevenness, 0 = a machine */
+    uint8_t echo, crash, dry;                   /* the rim and the toms into the echo; a cymbal after a fill; less room */
+    char fill[3][7];                            /* the last six 16ths of the loop: . as written, _ nothing, k s c r t T o */
+} dkit_t;
+static const dkit_t DKIT[5] = {
+    /* House: a hard round kick, a clap, the hat that rings between the kicks */
+    {51, 60, 19, 20, 60, D_CLAP, 0, 0, 0, 130, 40, {90, 60, 210, 60}, 0x4444, 1, 0, 90, 170, 24, 0, 0, 1, {"...c.c", "..c__o", "..c.cc"}},
+    /* Dub: a kick that is nearly a bass, a stick on the rim that goes off into the echo, a drum or two after it */
+    {46, 34, 11, 11, 12, D_RIM, 0, 0, 0, 150, 55, {190, 70, 130, 90}, 0x0400, 2, 0, 0, 200, 40, 90, 0, 0, {"..t.tT", "....rr", "tt_T.."}},
+    /* Electro: the drum machine with the long low kick, snare and clap together, every hit the same */
+    {49, 44, 10, 14, 30, D_SNARE | D_CLAP, 95, 52, 12, 160, 48, {210, 120, 170, 120}, 0x4000, 1, 0, 0, 190, 0, 0, 0, 1, {"..c.cc", "k.ckkc", ".s.sss"}},
+    /* Boogie: a short tight kick, a snare with a clap on it, soft 16ths on the hat and soft strokes on the snare */
+    {60, 48, 30, 18, 70, D_SNARE | D_CLAP, 104, 50, 13, 150, 50, {220, 80, 160, 80}, 0x4000, 2, 72, 0, 90, 40, 0, 110, 1, {"..s.ss", "s.s.tT", "..sk.s"}},
+    /* Motorik: a live kit in a dry room, the hat shut and steady; whatever is not on two and four stays under it */
+    {58, 56, 25, 20, 90, D_SNARE, 98, 30, 12, 125, 45, {215, 90, 170, 90}, 0, 1, 0, 0, 40, 28, 0, 130, 0, {"....ss", "..ssss", "..ttTT"}},
 };
 typedef struct {
     cpatch_t c[3];
@@ -58,6 +88,8 @@ static int32_t hat_lp, sn_lp, dc_l, dc_r;
 static uint8_t hat_open, big;                   /* big: the kit that plays */
 static uint32_t tom_t = ~0u, crash_t = ~0u, tom_ph, tom_f, dseed = 0x51DEu, fill;
 static uint32_t shake_t = ~0u, rim_ph[2], rim_f, shake_up;
+static uint32_t clap_t = ~0u;
+static int32_t clap_v, clap_lp, clap_hp, kick_was, kick_gap, drum_send[32];
 static int32_t shake_v, shake_lp, thud_lp;     /* the bossa kit: a shaker, a stick laid across the snare's rim */
 static int32_t kick_v = 256, snare_v = 256, hat_v = 256, crash_v, crash_lp, tom_v;   /* how hard, Q8 */
 
@@ -208,6 +240,41 @@ static void bossa_step(const show_t *s, uint32_t st)
     h = i < 8u || !(bar & 1u) || (bar == 1u && fill > 1u) ? 0u : HAND[fill][i - 8u];
     if (h) { tom_t = 0; tom_ph = 0; tom_v = (h == 1u ? 150 : 112) + (int32_t)(r >> 24 & 31u); tom_f = (h == 1u ? 196u : 294u) * 97391u; }
 }
+/* the kits of DKIT: the composer's bar with that style's accents, and three ways to end the loop */
+static void kit_back(int32_t v, uint32_t r, uint32_t with)   /* the snare's part, on what the kit has for it */
+{
+    if (with & D_SNARE) hit(1, v);
+    if (with & D_CLAP) { clap_t = 0; clap_v = v; hit_bits |= 16u; }
+    if (with & D_RIM) { hit(1, v * 3 / 2); rim_ph[0] = rim_ph[1] = 0; rim_f = 97391u * (900u + (r & 31u)); }
+}
+static void kit_step(const show_t *s, uint32_t st)
+{
+    const dkit_t *d = &DKIT[big - 3u];
+    uint32_t bar = st >> 4, i = st & 15u, r = rnd(&dseed) >> 3, hats, j;
+    int32_t u = (int32_t)(r & 0xFFu) * d->loose >> 8;           /* what this hand does today */
+    char f = '.';
+    if (!(s->parts & 8u)) { fill = 0; return; }
+    if (!st && fill && d->crash) { crash_t = 0; crash_v = d->crash; }
+    if (st == 57u) fill = (fill + 1u + (r >> 8) % 3u) & 3u;     /* 0: it just goes round */
+    if (st >= 58u && fill) f = d->fill[fill - 1u][i - 10u];
+    if (f != '.') {
+        if (f == 'k') hit(0, 230);
+        else if (f == 's' || f == 'c' || f == 'r') kit_back(150 + (int32_t)i * 6 + u, r >> 9, f == 's' ? D_SNARE : f == 'c' ? D_CLAP : D_RIM);
+        else if (f == 'o') { hat_open = 1; hit(2, 220); }
+        else if (f != '_') { tom_t = 0; tom_ph = 0; tom_v = 190 + u; tom_f = (f == 't' ? 180u : 120u) * 97391u; }
+        if (f == '_' || f == 'k' || f == 'o') return;
+        if (s->n.drum[0][i] && (i & 3u) == 0u) hit(0, 230);
+        return;
+    }
+    if (s->n.drum[0][i]) hit(0, ((i & 3u) == 0u ? 256 : 210) - u);
+    if (s->n.drum[1][i]) kit_back((i & 3u) == 0u ? 256 - u : d->ghost + u, r >> 9, (i & 3u) == 0u || d->ghost > 128u ? d->back : d->back & ~D_CLAP);
+    for (j = hats = 0; j < NS; j++) hats += s->n.drum[2][j];
+    if (s->n.drum[2][i]) {
+        hat_open = (uint8_t)((d->open >> i & 1u) && (d->open_bars == 1u || (bar & 1u)));
+        hit(2, d->hat[i & 3u] + u);
+    } else if (d->between && hats >= 4u && !hat_open) hit(2, d->between + u);
+    if (d->shake && hats >= 4u) { shake_t = 0; shake_up = i & 1u; shake_v = (int32_t)d->shake * ((i & 3u) == 0u ? 16 : (i & 3u) == 2u ? 13 : 8) / 16 + u; }
+}
 static void step_play(uint32_t st)              /* the notes of 16th st of the loop */
 {
     const show_t *s = &show[show_cur & 1u];
@@ -248,7 +315,8 @@ static void step_play(uint32_t st)              /* the notes of 16th st of the l
         vox_on(8, &s->c[2], note, 128, g * sb - sb / 6u, 2);
         hit_bits |= 4u;
     }
-    if ((big = MANNER[s->style].kit) == 2u) bossa_step(s, st); else drum_step(s, st);
+    big = MANNER[s->style].kit;
+    if (big > 2u) kit_step(s, st); else if (big == 2u) bossa_step(s, st); else drum_step(s, st);
 }
 /* no part bursts in: one that was silent comes in 9 dB down and is all there after two bars; one that has just been given
  * another instrument to learn starts 3 dB down; one that the next song drops steps back in the last half bar. A lead with nobody else, a song's
@@ -419,6 +487,91 @@ static void drums_big(int32_t *o)
             if (crash_t < 60000u) { crash_lp += (x - crash_lp) >> 2; o[i] += ((((x - crash_lp) >> 3) * (int32_t)(exp2n(crash_t * 5u) >> 2) >> 14) * 6 / 16) * crash_v >> 8; crash_t++; }
         }
 }
+/* a stick laid across the snare and knocked on its rim */
+static void rim_block(int32_t *o)
+{
+    uint32_t i;
+    if (snare_t < 5000u)
+        for (i = 0; i < 32u; i++, snare_t++) {
+            int32_t x = (int32_t)(rnd(&nseed) & 0xFFFFu) - 32768, y;
+            rim_ph[0] += rim_f + (rim_f >> 1) + (rim_f >> 3);   /* the stick, about 1650 Hz */
+            rim_ph[1] += (rim_f >> 1) - (rim_f >> 5);           /* the shell under it, about 475 */
+            y = (int32_t)((isin(rim_ph[0]) * (int32_t)(exp2n(snare_t * 330u) >> 2)) >> 14) * 5 >> 3;
+            y += (int32_t)((isin(rim_ph[1]) * (int32_t)(exp2n(snare_t * 150u) >> 2)) >> 14) * 3 >> 3;
+            y += ((x >> 2) * (int32_t)(exp2n(snare_t * 1100u) >> 2)) >> 13;
+            o[i] += (y * 5 >> 5) * snare_v >> 8;
+        }
+}
+/* a shaker, and a hat that is shut */
+static void shaker_block(int32_t *o, uint32_t shut, int32_t loud)
+{
+    uint32_t i;
+    if (shake_t >= 6000u && hat_t >= 9000u) return;
+    for (i = 0; i < 32u; i++) {
+        int32_t x = (int32_t)(rnd(&nseed) & 0xFFFFu) - 32768, h = x - hat_lp;
+        hat_lp += h >> 1;
+        shake_lp += (h - shake_lp) * 5 >> 3;                    /* beads: hiss without the glassy top */
+        if (shake_t < 6000u) {                                  /* they slide first, then land; the way back is lazier */
+            uint32_t a = shake_up ? 900u : 420u, e = shake_t < a ? shake_t * (65535u / a) : exp2n((shake_t - a) * (shake_up ? 95u : 70u));
+            o[i] += (((shake_lp >> 3) * (int32_t)(e >> 2) >> 14) * 7 / 16) * shake_v >> 8;
+            shake_t++;
+        }
+        if (hat_t < 9000u) { o[i] += (((h >> 3) * (int32_t)(exp2n(hat_t * shut) >> 2) >> 14) * loud / 16) * hat_v >> 8; hat_t++; }
+    }
+}
+/* the kits of DKIT */
+static void drums_kit(int32_t *o, const dkit_t *d)
+{
+    uint32_t i;
+    int32_t own[32];
+    for (i = 0; i < 32u; i++) own[i] = 0;
+    if (kick_t < 40000u)
+        for (i = 0; i < 32u; i++, kick_t++) {
+            uint32_t e = exp2n(kick_t * d->k_dec), f = exp2n(kick_t * 130u) >> 6;
+            int32_t x;
+            kick_ph += d->k_hz * 97391u + f * d->k_drop * 285u;     /* k_drop 60: from 180 Hz above */
+            x = (int32_t)((isin(kick_ph) * (int32_t)(e >> 2)) >> 14) * d->k_drive >> 3;
+            if (x > 14000) x = 14000 + ((x - 14000) >> 3); else if (x < -14000) x = -14000 + ((x + 14000) >> 3);
+            if (kick_t < 240u) x += ((int32_t)(240u - kick_t) * (((int32_t)(rnd(&nseed) & 63u)) - 32) >> 6) * d->k_click;
+            x = (x >> 1) * kick_v >> 8;
+            if (!kick_t) kick_gap = kick_was - x;                   /* a new stroke on a drum that still rings: no step */
+            kick_gap -= kick_gap / 32;
+            kick_was = x + kick_gap;
+            o[i] += kick_was;
+        }
+    else kick_was = 0;
+    if (d->back & D_RIM) rim_block(own);
+    else if (snare_t < 16000u)
+        for (i = 0; i < 32u; i++, snare_t++) {
+            int32_t x = (int32_t)(rnd(&nseed) & 0xFFFFu) - 32768, y;
+            sn_lp += ((x - sn_lp) * 10) >> 4;
+            snare_ph += d->s_hz * 194782u + (exp2n(snare_t * 240u) << 7);
+            y = (sn_lp >> 2) * (int32_t)(exp2n(snare_t * d->s_dec) >> 2) >> 14;
+            y += ((isin(snare_ph) >> 2) * (int32_t)(exp2n(snare_t * 62u) >> 2) >> 14) * 5 >> 2;
+            o[i] += (y * d->s_level >> 4) * snare_v >> 8;
+        }
+    if (clap_t < 14000u)                                        /* hands that do not quite meet: three, then the room */
+        for (i = 0; i < 32u; i++, clap_t++) {
+            int32_t x = (int32_t)(rnd(&nseed) & 0xFFFFu) - 32768;
+            uint32_t e = clap_t < 1230u ? exp2n(clap_t % 410u * 330u) : exp2n((clap_t - 1230u) * 34u);
+            clap_lp += (x - clap_lp) * 5 >> 4;
+            clap_hp += (clap_lp - clap_hp) >> 3;
+            o[i] += (((clap_lp - clap_hp) >> 2) * (int32_t)(e >> 2) >> 14) * 22 / 16 * clap_v >> 8;
+        }
+    if (tom_t < 14000u)
+        for (i = 0; i < 32u; i++, tom_t++) {
+            tom_ph += tom_f + (exp2n(tom_t * 110u) >> 8) * (tom_f >> 9);
+            own[i] += ((int32_t)((isin(tom_ph) * (int32_t)(exp2n(tom_t * 22u) >> 2)) >> 15)) * 13 / 16 * tom_v >> 8;
+        }
+    if (crash_t < 60000u)
+        for (i = 0; i < 32u; i++, crash_t++) {
+            int32_t x = (int32_t)(rnd(&nseed) & 0xFFFFu) - 32768;
+            crash_lp += (x - crash_lp) >> 2;
+            o[i] += ((((x - crash_lp) >> 3) * (int32_t)(exp2n(crash_t * 6u) >> 2) >> 14) * 6 / 16) * crash_v >> 8;
+        }
+    shaker_block(o, hat_open ? d->h_open : d->h_shut, 7);
+    for (i = 0; i < 32u; i++) { o[i] += own[i]; drum_send[i] = own[i] * d->echo >> 7; }
+}
 static void drums_bossa(int32_t *o)
 {
     uint32_t i;
@@ -434,16 +587,7 @@ static void drums_bossa(int32_t *o)
             if (kick_t < 64u) x = x * (int32_t)kick_t >> 6;
             o[i] += (x * 3 >> 4) * kick_v >> 8;
         }
-    if (snare_t < 5000u)
-        for (i = 0; i < 32u; i++, snare_t++) {
-            int32_t x = (int32_t)(rnd(&nseed) & 0xFFFFu) - 32768, y;
-            rim_ph[0] += rim_f + (rim_f >> 1) + (rim_f >> 3);   /* the stick, about 1650 Hz */
-            rim_ph[1] += (rim_f >> 1) - (rim_f >> 5);           /* the shell under it, about 475 */
-            y = (int32_t)((isin(rim_ph[0]) * (int32_t)(exp2n(snare_t * 330u) >> 2)) >> 14) * 5 >> 3;
-            y += (int32_t)((isin(rim_ph[1]) * (int32_t)(exp2n(snare_t * 150u) >> 2)) >> 14) * 3 >> 3;
-            y += ((x >> 2) * (int32_t)(exp2n(snare_t * 1100u) >> 2)) >> 13;
-            o[i] += (y * 3 >> 4) * snare_v >> 8;
-        }
+    rim_block(o);
     if (tom_t < 9000u)                                          /* a hand drum: the skin, and the fingers on it */
         for (i = 0; i < 32u; i++, tom_t++) {
             uint32_t e = exp2n(tom_t * 34u);
@@ -451,22 +595,13 @@ static void drums_bossa(int32_t *o)
             o[i] += (((int32_t)((isin(tom_ph) * (int32_t)(e >> 2)) >> 14) * 3 >> 4)
                      + ((int32_t)((isin(tom_ph + (tom_ph >> 1)) * (int32_t)(exp2n(tom_t * 160u) >> 2)) >> 14) >> 4)) * tom_v >> 8;
         }
-    if (shake_t < 6000u || hat_t < 3000u)
-        for (i = 0; i < 32u; i++) {
-            int32_t x = (int32_t)(rnd(&nseed) & 0xFFFFu) - 32768, h = x - hat_lp;
-            hat_lp += h >> 1;
-            shake_lp += (h - shake_lp) * 5 >> 3;                /* beads: hiss without the glassy top */
-            if (shake_t < 6000u) {                              /* they slide first, then land; the way back is lazier */
-                uint32_t a = shake_up ? 900u : 420u, e = shake_t < a ? shake_t * (65535u / a) : exp2n((shake_t - a) * (shake_up ? 95u : 70u));
-                o[i] += (((shake_lp >> 3) * (int32_t)(e >> 2) >> 14) * 7 / 16) * shake_v >> 8;
-                shake_t++;
-            }
-            if (hat_t < 3000u) { o[i] += (((h >> 3) * (int32_t)(exp2n(hat_t * 200u) >> 2) >> 14) * 3 / 16) * hat_v >> 8; hat_t++; }
-        }
+    shaker_block(o, 200u, 3);
 }
 static void drums_block(int32_t *o)
 {
     uint32_t i;
+    for (i = 0; i < 32u; i++) drum_send[i] = 0;
+    if (big > 2u) { drums_kit(o, &DKIT[big - 3u]); return; }
     if (big == 2u) { drums_bossa(o); return; }
     if (big) { drums_big(o); return; }
     if (kick_t < 9000u)
@@ -535,7 +670,7 @@ static void play_render(int32_t *out, uint32_t n)   /* n frames, a multiple of 3
     static int32_t bus[5][32], wet[32], wide[2][32];
     const manner_t *mn;
     int32_t space;
-    uint32_t b, i, k;
+    uint32_t b, i, k, dr_room;
     for (b = 0; b < n; b += 32u) {
         int32_t *o = out + 2u * b;
         for (k = 0; k < 5u; k++) for (i = 0; i < 32u; i++) bus[k][i] = 0;
@@ -584,6 +719,7 @@ static void play_render(int32_t *out, uint32_t n)   /* n frames, a multiple of 3
         }
         for (k = 0; k < 4u; k++) if (ease[k] != EASE_FULL) for (i = 0; i < 32u; i++) bus[k][i] = bus[k][i] * (ease[k] >> 9) >> 7;
         space = mix_space * mn->room >> 6;
+        dr_room = !big || (big > 2u && DKIT[big - 3u].dry) ? 13u : 12u;
         for (i = 0; i < 32u; i++) {
             int32_t cl, cr, le, co = mn->wobble ? (wide[0][i] + wide[1][i]) >> 1 : bus[1][i];
             int32_t ba = (bus[2][i] * mix_level[2]) >> 8, dr = (bus[3][i] * mix_level[3]) >> 8, send, d, w = 0, l, r, c;
@@ -595,12 +731,12 @@ static void play_render(int32_t *out, uint32_t n)   /* n frames, a multiple of 3
             lead_lp[0] += ((bus[0][i] - lead_lp[0]) * LEAD_SOFT) >> 4;
             lead_lp[1] += ((lead_lp[0] - lead_lp[1]) * LEAD_SOFT) >> 4;
             le = ((lead_lp[1] * mix_level[0]) >> 8) * mn->lead >> 6;
-            send = ((le + (co >> 1)) * space) >> 10;
+            send = ((le + (co >> 1) + ((drum_send[i] * mix_level[3] >> 8) * mn->drums >> 6)) * space) >> 10;
             d = dly[(dly_w - step_len * 3u) & (DLY - 1u)];
             dly_lp += (d - dly_lp) >> 1;
             dly[dly_w] = (int16_t)clampi(send + (dly_lp * 110 >> 8), -32000, 32000);
             dly_w = (dly_w + 1u) & (DLY - 1u);
-            c = (((le + co) >> 1) * space >> 10) + (d >> 2) + (dr * space >> (big ? 12 : 13));
+            c = (((le + co) >> 1) * space >> 10) + (d >> 2) + (dr * space >> dr_room);
             c = clampi(c, -8000, 8000);
             for (k = 0; k < 4u; k++) {          /* a small room: four combs, then two all-passes a side */
                 int32_t y = comb[k][comb_i[k]];

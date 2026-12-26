@@ -48,7 +48,18 @@ A style is a tempo range, a rhythm the judge wants, the instruments it may ask f
 
 **Shoegaze** plays the root and fifth of each chord low, through one fuzz, so that they growl against each other, with the third clean above them. The result goes through a short delay whose length swings with the beat, which bends the pitch gently. Chords ring into each other. The tune glides into its notes and sits well below the wall. What the composer learns is the tune, the chords, the strumming and the raw sounds, not the fuzz. In 0.7 the bend was three times as deep, the left and right sides bent apart, and a ninth went through the fuzz: that sounded sour.
 
-**The big drums** play in Shoegaze, Dream pop, Synthwave and Trip hop. The composer writes one bar. The player adds accents, soft strokes and an extra kick here and there, a turn after two bars, a different fill after four, then a crash. **Bossa** has a kit of its own, below. The other styles repeat the bar as written.
+**The big drums** play in Shoegaze, Dream pop, Synthwave and Trip hop. The composer writes one bar. The player adds accents, soft strokes and an extra kick here and there, a turn after two bars, a different fill after four, then a crash. Pop and Drift keep the small dry kit and repeat the bar as written.
+
+**Six styles have a kit of their own.** The composer's bar is played with that style's accents, and the loop ends in one of three ways or just goes round.
+
+| | |
+|---|---|
+| House | a hard round kick, a clap, an open hat between the kicks, a quiet shaker |
+| Dub | a kick that is nearly a bass, a stick on the snare's rim and drums that go off into the echo |
+| Electro | a drum machine: a long low kick, snare and clap together, no unevenness |
+| Boogie | a short tight kick, a snare with a clap on it, soft 16ths on the hat, soft strokes on the snare |
+| Motorik | a live kit, the hat shut and steady; snare strokes off the beat stay soft |
+| Bossa | below |
 
 **Dream pop, Synthwave, Motorik** and **Trip hop** use the same delay more gently and without fuzz.
 
@@ -105,7 +116,7 @@ The page records what it plays, up to ten minutes, as MP3 at 192 kbit/s. The dow
 
 The engine is `firmware/src/rsi_core.h` (sound, judge, editor), `rsi_song.h` (notes, races) and `rsi_play.h` (player). `rsi.c` is the FM-1's panel and screen, `web/` the page. Integers only. The page's MP3 encoder is lamejs.
 
-The firmware's identity is FM-1_889. Version 0.9 beta.
+The firmware's identity is FM-1_889. Version 0.10 beta.
 
 The OCT+ hold, the battery icon, the load guard and the new song at every start come from 6 Snowflake 7, GAZE-1 and Valvette.
 
