@@ -48,9 +48,11 @@ A style is a tempo range, a rhythm the judge wants, the instruments it may ask f
 
 **Shoegaze** plays the root and fifth of each chord low, through one fuzz, so that they growl against each other, with the third clean above them. The result goes through a short delay whose length swings with the beat, which bends the pitch gently. Chords ring into each other. The tune glides into its notes and sits well below the wall. What the composer learns is the tune, the chords, the strumming and the raw sounds, not the fuzz. In 0.7 the bend was three times as deep, the left and right sides bent apart, and a ninth went through the fuzz: that sounded sour.
 
-**The big drums** play in Shoegaze, Dream pop, Synthwave and Trip hop. The composer writes one bar. The player adds accents, soft strokes and an extra kick here and there, a turn after two bars, a different fill after four, then a crash. The other styles repeat the bar as written.
+**The big drums** play in Shoegaze, Dream pop, Synthwave and Trip hop. The composer writes one bar. The player adds accents, soft strokes and an extra kick here and there, a turn after two bars, a different fill after four, then a crash. **Bossa** has a kit of its own, below. The other styles repeat the bar as written.
 
-**Dream pop, Synthwave, Motorik** and **Trip hop** use the same delay more gently and without fuzz. **Bossa** is dry and quiet.
+**Dream pop, Synthwave, Motorik** and **Trip hop** use the same delay more gently and without fuzz.
+
+**Bossa** is played by hand: a soft, deep kick that leans on the second and fourth beat, a stick across the snare's rim for the clave, a shaker in 16ths, closed hats, and now and then a hand drum before the loop comes round. The composer writes the kick, the rim and the hats; the shaker and the hand drum are the player's.
 
 ## The FM-1's controls
 
@@ -103,7 +105,7 @@ The page records what it plays, up to ten minutes, as MP3 at 192 kbit/s. The dow
 
 The engine is `firmware/src/rsi_core.h` (sound, judge, editor), `rsi_song.h` (notes, races) and `rsi_play.h` (player). `rsi.c` is the FM-1's panel and screen, `web/` the page. Integers only. The page's MP3 encoder is lamejs.
 
-The firmware's identity is FM-1_889. Version 0.8 beta.
+The firmware's identity is FM-1_889. Version 0.9 beta.
 
 The OCT+ hold, the battery icon, the load guard and the new song at every start come from 6 Snowflake 7, GAZE-1 and Valvette.
 
