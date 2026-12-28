@@ -60,7 +60,7 @@ You can still ask in the last seconds, when the next song is already written; it
 
 ## Styles
 
-A style is a tempo range, a rhythm the judge wants, the instruments it may ask for, and a manner of playing. The first two and a half are what the races work towards. The manner is mine and never changes: how loud each part is, how much room, and for shoegaze a wall of guitars.
+A style is a tempo range, a rhythm the judge wants, the instruments it may ask for, and a manner of playing. The first two and a half are what the races work towards. The manner is set in advance and never changes: how loud each part is, how much room, and for shoegaze a wall of guitars.
 
 **Shoegaze** plays the root and fifth of each chord low, through one fuzz, so that they growl against each other, with the third clean above them. The result goes through a short delay whose length swings with the beat, which bends the pitch gently. Chords ring into each other. The tune glides into its notes and sits well below the wall. What the composer learns is the tune, the chords, the strumming and the raw sounds, not the fuzz.
 
@@ -115,6 +115,8 @@ A code has 6 characters when the song began with untrained editors and 14 when i
 - While a song from a code plays, your own editors wait. The next song has them back.
 - With more tries for each version, on the page, the song is another one; the link says so, the code can't.
 - The page's **Copy link** adds the version you hear: `#song-CODE-v7`.
+- The page's **Save song** keeps that link in a list, up to 200 songs, in your browser on that device. Clearing the browser's data for the site empties it.
+- On the FM-1, REC saves the song itself, and EDIT shows its code. To move a song across, type its code on the other one.
 
 ## Recording
 

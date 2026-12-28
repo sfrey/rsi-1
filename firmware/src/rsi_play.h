@@ -5,7 +5,7 @@
 #pragma once
 #include "rsi_song.h"
 
-/* how each style is played and mixed. That is mine, not the composer's: the races never touch it */
+/* how each style is played and mixed. That is set in advance, not the composer's work: the races never touch it */
 typedef struct {
     uint8_t lead, chords, bass, drums;          /* levels, 64 = as they come */
     uint8_t room;                               /* 64 = as the echo knob says */

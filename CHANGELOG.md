@@ -2,6 +2,9 @@
 
 Versions before 0.11 were not public.
 
+## The page, after 0.11 beta
+- Save song: a list of songs kept in the browser, to open, link to, or remove.
+
 ## 0.11 beta
 - The drums start a little lower (80%). The page has a drum level too.
 - An icon: on the FM-1's loading screen, at the top of the page, and for the page as an installed app.
