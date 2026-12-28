@@ -20,7 +20,7 @@ RSI-1 is a synth for the M-VAVE FM-1 and for the browser. Switch it on and a son
 2. Download [rsi-fm1.fwsc](https://github.com/sfrey/rsi-1/raw/main/download/rsi-fm1.fwsc).
 3. Connect the FM-1, open [fm-static](https://seajaysec.github.io/fm-static/), choose the file and follow its steps. Don't unplug the FM-1 while it writes.
 
-> **Not yet tried on a real FM-1.** The firmware boots, plays, draws and saves in [fm1-emu](https://github.com/joakimeriksson/fm1-emu), with both flash chips (P25Q80 and UC25HQ80) and with measured instruction timing. The FM-1 has one flash bank; if an install is cut off, hold **OCT-** at power-on for the USB rescue (on one FM-1 that screen did not appear with 6 Snowflake 7, on this same platform, so have a computer at hand). Installing custom firmware is at your own risk.
+> **Beta.** Tested on an FM-1 with the original flash chip (P25Q80), not yet on one with the newer chip (UC25HQ80). It also boots, plays, draws and saves in [fm1-emu](https://github.com/joakimeriksson/fm1-emu) with either chip. The FM-1 has one flash bank; if an install is cut off, hold **OCT-** at power-on for the USB rescue (on one FM-1 that screen did not appear with 6 Snowflake 7, on this same platform, so have a computer at hand). Installing custom firmware is at your own risk.
 
 ## How it improves itself
 
