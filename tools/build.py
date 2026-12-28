@@ -62,7 +62,7 @@ DATA_FAMILY = "RSI1"                # the SMK store's owner tag (store.h): 1..7 
 SCREEN_NAME = "RSI-1"               # the update loader's screen (FM-1, ldr_screen.c): the name and its colour (RGB565)
 SCREEN_COLOUR = 0xFBCB              # coral, #FF7A59
 PRODUCT = "FM-1_889"                # RSI-1, chosen by its owner
-VERSION = "0.10"                    # APP_VER for builds
+VERSION = "0.11"                    # APP_VER for builds
 
 
 def toolchain():

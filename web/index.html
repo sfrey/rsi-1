@@ -3,8 +3,11 @@
 <title>RSI-1 song synth</title>
 <meta name="claude:search" content="RSI-1, a playable synthesizer and generative song machine about recursive self-improvement. Press play and a song starts as one beep, then rewrites its own notes, sounds and the editor that does the rewriting, section by section, raced against a copy whose editor never changes. Shows the song as growth rings on deep green, with a small keyboard, song codes and links, and MP3 recording. Twelve styles, among them shoegaze, dream pop, motorik, synthwave, trip hop, bossa, house and dub. Also: evolutionary music, self-improving AI demo, M-VAVE FM-1 firmware companion.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700&display=swap">
+<meta name="description" content="A synth that writes songs by rewriting them, and rewrites the editor that does the rewriting. It plays in the browser and runs on the M-VAVE FM-1.">
+<meta name="theme-color" content="#092a1f">
+@@HEAD@@
 <style>
+@font-face{font-family:Gabarito;font-weight:400 700;font-display:swap;src:url(data:font/woff2;base64,@@FONT@@) format("woff2")}
 :root{color-scheme:dark;--bg:#0e3a2b;--deep:#092a1f;--lift:#17503c;--ink:#e9f8dc;--soft:#a9cdb3;--new:#ff7a59;--sun:#ffd24a;--twin:#8fb8d8}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg)}
@@ -19,9 +22,9 @@ button,select{min-height:46px;border:0;border-radius:23px;padding:0 20px;backgro
 a.btn:not([hidden]){display:inline-flex;align-items:center;min-height:46px;border-radius:23px;padding:0 20px;background:var(--lift);color:inherit;text-decoration:none;font-weight:500}
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .go{background:var(--new);color:#2b0c03;font-weight:700;min-width:112px}
-#hero{padding-block:20px 28px}
+#hero{padding-block:12px 28px}
 #hero .in{display:grid;gap:18px 48px;grid-template-columns:minmax(0,1fr)}
-#disc{display:block;width:100%;max-width:600px;aspect-ratio:1;margin:auto;touch-action:manipulation}
+#disc{display:block;width:100%;max-width:min(600px,38svh);aspect-ratio:1;margin:auto;touch-action:manipulation}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .stack{display:grid;gap:14px;align-content:center}
 .seg{display:inline-flex;background:var(--deep);border-radius:23px;padding:3px;max-width:100%}
@@ -29,14 +32,14 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,ca
 #codein{min-height:46px;border:0;border-radius:23px;padding:0 18px;background:var(--lift);flex:1 1 150px;max-width:250px;text-transform:uppercase}#codein::placeholder{color:var(--soft);text-transform:none}
 [hidden]{display:none!important}#on[aria-pressed=true]{background:var(--sun);color:#2b1c00;font-weight:700}
 .rec{background:var(--sun);color:#2b1c00}
-#vers{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px}
+#vers{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:6px;margin:0 -6px}
 #vers button{flex:none;width:44px;height:44px;min-height:0;padding:0;border-radius:50%}
 #vers button:disabled{opacity:.32;cursor:default}#vers button.now{box-shadow:inset 0 0 0 3px var(--new)}#vers button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
 #keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;touch-action:none;user-select:none;-webkit-user-select:none}
 #keys button{height:92px;border-radius:12px;background:var(--ink);color:var(--deep);padding:0 0 8px;display:flex;align-items:flex-end;justify-content:center;font-weight:700;touch-action:none}
 #keys button.root{background:var(--sun)}#keys button.on{background:var(--new)}
 .two{display:grid;gap:28px 56px;grid-template-columns:minmax(0,1fr)}
-.dark{background:var(--deep)}#top{padding-block:12px}#install ol{margin:0;padding-left:1.3em;display:grid;gap:10px}#install a{color:inherit;text-underline-offset:3px}
+.dark{background:var(--deep)}#top{padding:0 max(16px,5vw)}#top .in{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}#top .logo{display:flex;align-items:center;gap:8px;font-weight:700}#top .logo span{font-weight:400}#top svg{width:32px;height:32px;flex:none}#top a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-underline-offset:3px}#install ol{margin:0;padding-left:1.3em;display:grid;gap:10px}#fwzip{min-height:44px}#install a,footer a{color:inherit;text-underline-offset:3px}
 #chart{display:block;width:100%;height:300px;overflow:visible}
 #chart text{font:500 14px Gabarito,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--deep);stroke-width:5px}
 .bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.4em;gap:12px;align-items:center;padding:5px 0}
@@ -47,30 +50,34 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,ca
 input[type=range]{width:100%;height:44px;accent-color:var(--new);margin:0}
 .big{font-size:clamp(44px,8vw,68px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .nums{display:flex;gap:36px;flex-wrap:wrap}.nums .t{color:var(--twin)}
-@media(min-width:860px){#hero .in{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}.two,.ctls{grid-template-columns:1fr 1fr}#keys button{height:112px}}
+@media(min-width:860px){#disc{max-width:min(600px,82svh)}#hero .in{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}.two,.ctls{grid-template-columns:1fr 1fr}#keys button{height:112px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body><main>
-<section id="top" class="dark"><div class="in row"><a class="btn" id="fwgh" hidden href="https://github.com/sfrey/rsi-1/raw/main/download/rsi-fm1.fwsc" target="_blank" rel="noopener">Get FM-1 firmware</a><button id="fw">Get FM-1 firmware</button><button id="how">Install help</button><button id="fwzip" hidden>As a zip</button><span class="soft" id="fwnote" aria-live="polite">Version @@FWVER@@ beta, <span id="fwkind">.fwsc file</span></span></div></section>
+@media(forced-colors:active){button{border:1px solid}[aria-pressed=true],.now{outline:3px solid Highlight}.bar b{background:Highlight;forced-color-adjust:none}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:22px;height:22px;accent-color:var(--new);flex:none}
+</style></head><body>
+<header id="top" class="dark"><div class="in"><span class="logo">@@ICON@@RSI-1 <span class="soft">@@FWVER@@ beta</span></span><a id="fw" href="@@FWURL@@">Get FM-1 firmware</a></div></header>
+<main>
 <section id="hero"><div class="in">
- <canvas id="disc" role="img" aria-label="The song drawn as growth rings. Each ring is one version; the loop runs clockwise."></canvas>
+ <canvas id="disc" role="img" aria-label="The song drawn as growth rings. Each ring is one version, and the loop runs clockwise. The scores are given as text below."></canvas>
  <div class="stack">
   <div><h1 id="name">RSI-1</h1><p id="meta" class="soft" style="margin-top:8px"></p></div>
   <p id="status" aria-live="polite" style="min-height:3em">This synth writes a song by rewriting it while it plays, and rewrites the editor that does the rewriting.</p>
   <div class="row"><button id="play" class="go">Play</button><button id="new">New song</button><button id="on" aria-pressed="false">Keep going</button>
    <label><span class="soft">Style </span><select id="style"><option value="-1">Any</option></select></label></div>
-  <div><p class="soft" style="margin-bottom:4px">Hear a version</p><div id="vers"></div></div>
+  <div><p class="soft" style="margin-bottom:4px" id="versl">Hear a version</p><div id="vers" role="group" aria-labelledby="versl"></div></div>
   <div class="row"><button id="rec">Record</button><button id="link">Copy link</button><span class="soft" id="note" aria-live="polite"></span></div>
   <div class="row" id="takes" hidden><span id="take"></span><button id="mp3">Save MP3</button><button id="wav">Save WAV</button></div>
-  <div class="row" style="justify-content:space-between"><div class="seg" id="part"><button aria-pressed="true">Lead</button><button aria-pressed="false">Chords</button><button aria-pressed="false">Bass</button></div>
+  <div class="row" style="justify-content:space-between"><div class="seg" id="part" role="group" aria-label="What the keys play"><button aria-pressed="true">Lead</button><button aria-pressed="false">Chords</button><button aria-pressed="false">Bass</button></div>
    <div class="row" style="gap:6px"><button id="od" aria-label="Octave down">Oct −</button><button id="ou" aria-label="Octave up">Oct +</button></div></div>
-  <div id="keys"></div>
+  <div id="keys" role="group" aria-label="Keyboard, one octave of the song’s scale"></div>
  </div></div></section>
 
 <section class="dark"><div class="in two">
  <div class="stack"><h2>Raced against a copy that can’t improve its editor</h2>
   <p>The copy starts from the same beep, for the same judge, with as many tries. Only its editor stays as it was.</p>
   <div class="nums"><div><div class="big" id="sMe">–</div>this composer</div><div class="t"><div class="big" id="sTw">–</div>the copy</div></div>
-  <div class="seg" id="hear" style="justify-self:start"><button aria-pressed="true">Hear this one</button><button aria-pressed="false">Hear the copy</button></div>
+  <div class="seg" id="hear" role="group" aria-label="Which composer you hear" style="justify-self:start"><button aria-pressed="true">Hear this one</button><button aria-pressed="false">Hear the copy</button></div>
   <p class="soft" id="truth"></p></div>
  <div><svg id="chart" role="img" aria-label="Score by version for this composer and the copy"></svg><p class="soft" id="chartnote">Score out of 100 at each version. Faint lines are earlier songs in this visit: a new song inherits the best editors of the last one.</p></div>
 </div></section>
@@ -83,14 +90,15 @@ input[type=range]{width:100%;height:44px;accent-color:var(--new);margin:0}
 </div></section>
 
 <section class="dark"><div class="in"><h2>Change the rules</h2><div class="ctls">
- <div class="ctl"><h3>How deep the recursion goes</h3><div class="seg" id="depth" style="justify-self:start"><button aria-pressed="false">Song</button><button aria-pressed="false">+ Editor</button><button aria-pressed="true">+ Editor’s editor</button></div><p class="soft" id="depthnote"></p></div>
- <div class="ctl"><h3>Who controls the judge</h3><div class="seg" id="judge" style="justify-self:start"><button aria-pressed="true">Locked</button><button aria-pressed="false">Open to editing</button></div><p class="soft">Open it and the composer may rewrite its own judge. Its score climbs towards 100 while the song falls apart.</p></div>
- <div class="ctl"><h3>Tries for each version</h3><div class="seg" id="comp" style="justify-self:start"><button aria-pressed="true">336</button><button aria-pressed="false">1,344</button><button aria-pressed="false">5,376</button></div><p class="soft">The copy gets as many.</p></div>
- <div class="ctl"><h3><label for="space">Echo and room</label></h3><input type="range" id="space" min="0" max="900" value="300"><h3><label for="lead">Lead level</label></h3><input type="range" id="lead" min="0" max="384" value="256"></div>
- <div class="ctl"><h3>What it is trying to sound like</h3><div class="row" id="targets"></div><p class="soft">Tap one to hear the target. The synth never sees the recipe, only how close its own attempt came.</p></div>
+ <div class="ctl"><h3>How deep the recursion goes</h3><div class="seg" id="depth" role="group" aria-label="How deep the recursion goes" style="justify-self:start"><button aria-pressed="false">Song</button><button aria-pressed="false">+ Editor</button><button aria-pressed="true">+ Editor’s editor</button></div><p class="soft" id="depthnote"></p></div>
+ <div class="ctl"><h3>Who controls the judge</h3><div class="seg" id="judge" role="group" aria-label="Who controls the judge" style="justify-self:start"><button aria-pressed="true">Locked</button><button aria-pressed="false">Open to editing</button></div><p class="soft">Open it and the composer may rewrite its own judge. Its score climbs towards 100 while the song falls apart.</p></div>
+ <div class="ctl"><h3>Tries for each version</h3><div class="seg" id="comp" role="group" aria-label="Tries for each version" style="justify-self:start"><button aria-pressed="true">336</button><button aria-pressed="false">1,344</button><button aria-pressed="false">5,376</button></div><p class="soft">The copy gets as many.</p></div>
+ <div class="ctl"><h3><label for="space">Echo and room</label></h3><input type="range" id="space" min="0" max="900" value="300"><h3><label for="lead">Lead level</label></h3><input type="range" id="lead" min="0" max="384" value="256"><h3><label for="drums">Drum level</label></h3><input type="range" id="drums" min="0" max="384" value="204">
+  <label class="check"><input type="checkbox" id="letters" checked>Computer keys A to K play the keyboard</label></div>
+ <div class="ctl"><h3>What it is trying to sound like</h3><div class="row" id="targets" role="group" aria-label="Hear a target sound"></div><p class="soft">Tap one to hear the target. The synth never sees the recipe, only how close its own attempt came.</p></div>
  <div class="ctl"><h3>Song code</h3><div class="row"><span id="code" style="font-size:22px;font-weight:700;letter-spacing:.06em;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all"></span><button id="copycode">Copy code</button></div>
   <form class="row" id="codeform"><input id="codein" aria-label="A song code" placeholder="Type a code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"><button>Open</button></form>
-  <p class="soft" id="codenote"></p></div>
+  <p class="soft" id="codenote" aria-live="polite"></p></div>
  <div class="ctl"><h3>Start from nothing</h3><button id="forget" style="justify-self:start">Forget all editors</button><p class="soft">The next song starts with untrained editors again.</p></div>
 </div></div></section>
 
@@ -102,13 +110,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--new);margin:0}
 <section class="dark" id="install"><div class="in two"><div class="stack"><h2>Put it on an FM-1</h2>
  <p>You need Chrome or Edge on a computer and a USB data cable. The installer runs in the browser, without Python.</p>
  <ol><li>Back up your FM-1 first, for example with <a href="https://github.com/jvitkauskas/m-flasher" target="_blank" rel="noopener">M-Flasher</a>. Installing replaces the firmware that is on it.</li>
- <li>Download the firmware at the top of this page.<span id="unzip" hidden> If you saved the zip, unzip it.</span></li>
+ <li>Download the firmware with the link at the top of this page.<span id="spare" hidden> It opens GitHub. If that doesn’t work, <button id="fwzip">save it as a zip</button> and unzip it.</span></li>
  <li>Connect the FM-1 by USB, open <a href="https://seajaysec.github.io/fm-static/" target="_blank" rel="noopener">fm-static</a>, choose rsi-fm1.fwsc and follow its steps. Don’t unplug the FM-1 while it writes.</li></ol></div>
  <div class="stack"><p>It hasn’t been tried on a real FM-1 yet, only in an emulator, so installing it is at your own risk.</p>
  <p>If an install is cut off, install again. If the FM-1 isn’t found, hold OCT− while you switch it on for the USB rescue.</p>
- <p class="soft">M-Flasher and fm-static are free tools by other people.</p></div></div></section>
+ <p class="soft">M-Flasher and fm-static are free tools by other people.</p><p id="fwnote" aria-live="polite"></p></div></div></section>
 </main>
-<footer class="dark"><div class="in soft">RSI-1. The same C engine runs here and in the FM-1 firmware. Computer keys A to K play the keyboard. MP3 encoding by lamejs (LGPL).</div></footer>
+<footer class="dark"><div class="in soft">RSI-1. The same C engine runs here and in the FM-1 firmware. Free software under the <a href="https://github.com/sfrey/rsi-1/blob/main/LICENSE">GPL, version 3</a>; the source is <a href="https://github.com/sfrey/rsi-1">on GitHub</a>. MP3 encoding by lamejs (LGPL). Type: Gabarito (OFL).</div></footer>
 <script>@@LAME@@</script>
 <script>
 {
@@ -136,7 +144,7 @@ const dashed=c=>c.length>6?c.replace(/(.{5})(.{4})(.{5})/,'$1-$2-$3'):c;
 const PLAYER=`class P{constructor(x){this.x=x;this.out=[]}
  msg(d){const x=this.x;if(d.s)new Uint8Array(x.memory.buffer,x.play_in(),d.s.length).set(d.s);
   if(d.c==='now')x.play_now();else if(d.c==='next')x.play_next();else if(d.c==='swap')x.play_swap();else if(d.c==='go')x.play_go(d.v);
-  else if(d.c==='key')x.play_key(d.n,d.v);else if(d.c==='snd')x.play_keysound(d.v);else if(d.c==='space')x.play_mix(d.v);else if(d.c==='lead')x.play_level(0,d.v);
+  else if(d.c==='key')x.play_key(d.n,d.v);else if(d.c==='snd')x.play_keysound(d.v);else if(d.c==='space')x.play_mix(d.v);else if(d.c==='lead')x.play_level(0,d.v);else if(d.c==='drums')x.play_level(3,d.v);
   else if(d.c==='rec'){this.rec=d.v;if(!d.v){this.out.push(this.b?this.b.slice(0,this.n):new Int16Array(0),null)}this.b=null}}
  fill(L,R,o){const x=this.x,m=new Int16Array(x.memory.buffer,x.play_render128(),256);for(let i=0;i<128;i++){L[o+i]=m[2*i]/32768;R[o+i]=m[2*i+1]/32768}
   if(this.rec){if(!this.b){this.b=new Int16Array(9216);this.n=0}this.b.set(m,this.n);this.n+=256;if(this.n===9216){this.out.push(this.b);this.b=null}}}
@@ -150,9 +158,11 @@ function audio(){return starting||(starting=(async()=>{
   const n=new AudioWorkletNode(ac,'rsi',{numberOfInputs:0,outputChannelCount:[2],processorOptions:{b:bytes}});n.port.onmessage=e=>onPos(e.data);n.connect(songOut);send=m=>n.port.postMessage(m)}
  catch(e){const x=new WebAssembly.Instance(new WebAssembly.Module(bytes),{}).exports;x.rsi_init(1);const P=new Function(PLAYER+';return P')(),p=new P(x),n=ac.createScriptProcessor(2048,0,2);
   n.onaudioprocess=e=>{const L=e.outputBuffer.getChannelData(0),R=e.outputBuffer.getChannelData(1);for(let i=0;i<L.length;i+=128)p.fill(L,R,i);p.tick(onPos)};n.connect(songOut);send=m=>p.msg(m);self.keepAlive=n}
- send({c:'space',v:+$('space').value});send({c:'lead',v:+$('lead').value});sound()})())}
+ send({c:'space',v:+$('space').value});send({c:'lead',v:+$('lead').value});send({c:'drums',v:+$('drums').value});sound()})())}
+/* draws a list again without losing the place of someone on the keyboard */
+function redraw(el,html,key){const f=document.activeElement,k=el.contains(f)?f.dataset[key]:undefined;el.innerHTML=html;if(k!==undefined){const b=[...el.children].find(x=>x.dataset[key]===k&&!x.disabled)||[...el.children].find(x=>!x.disabled);b&&b.focus({preventScroll:true})}}
 const heard=(s,i)=>hear==='twin'?s.v[i].tw:hear==='live'?s.v[i].me:s.v[Math.min(hear,s.v.length-1)].me;
-const held=new Map();
+const held=new Map();let lastDown=-1e4;
 function sound(){if(!held.size)send({c:'snd',v:part,s:heard(song,song.cur)})}
 
 /* ---- the song runs on the player's clock */
@@ -172,10 +182,10 @@ function onPos(d){if('r'in d){taped(d.r);return}if(!playing)return;const sec=d.p
 function fresh(){press('depth',song.depth-1);press('comp',[1,4,16].indexOf(song.m));codes();$('name').textContent=song.name;describe(song.v[song.cur].st);grow();keys()}
 function describe(t){const d=secs(song);
  $('meta').textContent=`${STY[t[25]]} in ${spell(t)[t[26]]} ${t[28]?'minor':'major'}, ${t[27]} BPM. Learning ${T[t[22]].toLowerCase()}, ${T[t[23]].toLowerCase()} and ${T[t[24]].toLowerCase()}. ${song.on?'It goes on until you end it.':`It lasts ${d/60|0}:${String(d%60).padStart(2,'0')}.`}`;$('on').setAttribute('aria-pressed',song.on);
- $('targets').innerHTML=[22,23,24].map(i=>`<button data-t="${t[i]}">${T[t[i]]}</button>`).join('')}
+ redraw($('targets'),[22,23,24].map((i,k)=>`<button data-k="${k}" data-t="${t[i]}">${T[t[i]]}</button>`).join(''),'k')}
 function grow(){vers();rings();panel();chart();sound();const c=song.cur,n=past.length+1;
- $('status').textContent=c===0?`Song ${n} of this visit. Version 0 is a bare beep${n>1?', but the editors are the best ones from last time':''}.`:song.on&&c>=song.last?`Version ${c}, past the song’s end. It goes on until you turn off Keep going.`:c<song.last?`Playing version ${c} of ${song.last} while it writes version ${c+1}.`:`The finished song. It is writing the next one now.`}
-function vers(){const lo=Math.max(0,song.cur-40);$('vers').innerHTML=Array.from({length:Math.max(song.last,song.cur)+1-lo},(_,k)=>k+lo).map(i=>`<button data-v="${i}" ${i<song.v.length&&i<=song.cur?'':'disabled'} class="${i===song.cur?'now':''}" aria-pressed="${hear===i}" aria-label="Version ${i}">${i}</button>`).join('');const b=$('vers').children[song.cur-lo];$('vers').scrollLeft=b.offsetLeft-$('vers').offsetLeft-$('vers').clientWidth/2+22}
+ $('status').textContent=c===0?`${song.name}, song ${n} of this visit. Version 0 is a bare beep${n>1?', but the editors are the best ones from last time':''}.`:song.on&&c>=song.last?`Version ${c}, past the song’s end. It goes on until you turn off Keep going.`:c<song.last?`Playing version ${c} of ${song.last} while it writes version ${c+1}.`:`The finished song. It is writing the next one now.`}
+function vers(){const lo=Math.max(0,song.cur-40);redraw($('vers'),Array.from({length:Math.max(song.last,song.cur)+1-lo},(_,k)=>k+lo).map(i=>`<button data-v="${i}" ${i<song.v.length&&i<=song.cur?'':'disabled'} class="${i===song.cur?'now':''}" aria-pressed="${hear===i}" aria-label="Version ${i}${i===song.cur?', the newest':''}">${i}</button>`).join(''),'v');const b=$('vers').children[song.cur-lo];$('vers').scrollLeft=b.offsetLeft-$('vers').offsetLeft-$('vers').clientWidth/2+22}
 function setHear(h){hear=h;[...$('hear').children].forEach((b,i)=>b.setAttribute('aria-pressed',h===(i?'twin':'live')));vers();if(ac){send({c:'swap',s:heard(song,song.cur)});sound()}}
 
 /* ---- the rings: the loop runs once round, clockwise from the top; each version is a ring outside the last */
@@ -195,8 +205,8 @@ function ring(o,v,i,live){const[r,w]=ringGeom(i),n=v.n,px=W/600;o.lineCap='round
  for(let s=0;s<32;s++){const p=n[4+s];if(p<2)continue;let k=1;while(s+k<32&&n[4+s+k]===1)k++;
   const base=r+w*(.56+.026*(p-2)),cyc=Math.max(1,Math.round((1+(p-2)/7)*k*(.6+i*.05)));o.beginPath();const N=26*k;
   for(let q=0;q<=N;q++){const f=q/N,a=ang(s*2+f*(k*2-.35)),y=v.w[Math.floor(f*cyc*171)%171]*w*.15*Math.sin(Math.PI*Math.min(1,f*1.02))**.4;o.lineTo(Math.cos(a)*(base+y),Math.sin(a)*(base+y))}o.stroke()}}
-function hits(h){for(let i=0;i<6;i++)if(h>>i&1)flash[i]=1}
-let smooth=0,tPrev=0;
+function hits(h){if(!calm.matches)for(let i=0;i<6;i++)if(h>>i&1)flash[i]=1}
+let smooth=0,tPrev=0;const calm=matchMedia('(prefers-reduced-motion:reduce)');
 function draw(t){requestAnimationFrame(draw);const w=Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1));if(w!==W){W=w;cv.width=cv.height=w;rings()}
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,W);g.drawImage(off,0,0);g.translate(W/2,W/2);const dt=Math.min(.1,(t-tPrev)/1000);tPrev=t;const px=W/600;
  if(playing){const bpm=song.v[0].st[27];let d=step-smooth;if(d<-32)d+=64;if(d>32)d-=64;smooth=Math.abs(d)>3?step:smooth+dt*bpm/15*Math.max(0,1+d*.35);smooth%=64;
@@ -213,7 +223,7 @@ function panel(){const s=state(),r=x=>Math.round(x/10);$('sMe').textContent=r(s[
  const e=s.slice(40,50),p2=x=>2**(x/256),f=e.slice(4,9).map(p2),fs=f.reduce((a,b)=>a+b),mxf=Math.max(...f);
  const rows=[['Size of a nudge',p2(e[0])/1023*100,60,x=>x.toFixed(0)+'%'],['Changes at once',p2(e[1]),12,x=>x.toFixed(1)],['Jumps',p2(e[2])/256*100,50,x=>x.toFixed(0)+'%'],...['pitch','attack','decay','wiring','mix'].map((n,i)=>['Works on '+n,f[i]/fs*100,Math.max(60,mxf/fs*100),x=>x.toFixed(0)+'%'])];
  $('ed').innerHTML=rows.map(([n,v,m,q])=>`<div class="bar"><span>${n}</span><i><b style="width:${Math.min(100,v/m*100)}%"></b></i><span>${q(v)}</span></div>`).join('')}
-function chart(){const el=$('chart'),w=el.clientWidth,h=300;if(!w)return;const L=34,R=w-64,N=Math.max(song.last,song.cur,...past.map(p=>p.length-1)),tick=Math.ceil(N/20)*4,X=i=>L+(R-L)*i/N,Y=v=>h-30-(h-46)*v/100;
+function chart(){$('chart').setAttribute('aria-label',`Score by version. Version ${song.cur}: this composer ${Math.round(song.v[song.cur].st[13]/10)}, the copy ${Math.round(song.v[song.cur].st[14]/10)}. At version 0: ${Math.round(song.v[0].st[13]/10)}.`);const el=$('chart'),w=el.clientWidth,h=300;if(!w)return;const L=34,R=w-64,N=Math.max(song.last,song.cur,...past.map(p=>p.length-1)),tick=Math.ceil(N/20)*4,X=i=>L+(R-L)*i/N,Y=v=>h-30-(h-46)*v/100;
  const ln=(a,c,o,k)=>`<polyline points="${a.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="${k}" stroke-opacity="${o}" stroke-linejoin="round" stroke-linecap="round"/>`;
  const v=song.v.slice(0,song.cur+1),me=v.map(x=>x.st[13]/10),tw=v.map(x=>x.st[14]/10),z=me.length-1;let ya=Y(me[z]),yb=Y(tw[z]);if(Math.abs(ya-yb)<18){const m=(ya+yb)/2;ya>yb?(ya=m+9,yb=m-9):(ya=m-9,yb=m+9)}
  el.innerHTML=[0,50,100].map(y=>`<line x1="${L}" x2="${R}" y1="${Y(y)}" y2="${Y(y)}" stroke="${LIFT}"/><text x="${L-8}" y="${Y(y)+5}" text-anchor="end">${y}</text>`).join('')+Array.from({length:(N/tick|0)+1},(_,i)=>i*tick).map(i=>`<text x="${X(i)}" y="${h-6}" text-anchor="middle">${i?i:'Beep'}</text>`).join('')
@@ -221,15 +231,18 @@ function chart(){const el=$('chart'),w=el.clientWidth,h=300;if(!w)return;const L
 
 /* ---- keys: one octave of the song's own scale */
 const keyNote=i=>{const t=song.v[0].st,sc=t[28]?MIN:MAJ;return[60,48,36][part]+(t[26]>6?t[26]-12:t[26])+12*(oct+(i/7|0))+sc[i%7]};
-function keys(){$('keys').innerHTML=[...Array(8)].map((_,i)=>`<button data-k="${i}" class="${i%7?'':'root'}">${spell(song.v[0].st)[(keyNote(i)%12+12)%12]}</button>`).join('')}
-async function down(id,i){if(held.has(id))return;held.set(id,-1);await audio();ac.resume();if(!held.has(id))return;const n=keyNote(i);held.set(id,n);send({c:'key',n,v:1});$('keys').children[i]?.classList.add('on')}
+function keys(){redraw($('keys'),[...Array(8)].map((_,i)=>`<button data-k="${i}" class="${i%7?'':'root'}">${spell(song.v[0].st)[(keyNote(i)%12+12)%12]}</button>`).join(''),'k')}
+async function down(id,i){if(held.has(id))return;lastDown=performance.now();held.set(id,-1);await audio();ac.resume();if(!held.has(id))return;const n=keyNote(i);held.set(id,n);send({c:'key',n,v:1});$('keys').children[i]?.classList.add('on')}
 function up(id){const n=held.get(id);if(n===undefined)return;held.delete(id);if(n>=0&&![...held.values()].includes(n))send({c:'key',n,v:0});for(let i=0;i<8;i++)if(keyNote(i)===n)$('keys').children[i].classList.remove('on')}
 const at=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#keys button');
 $('keys').onpointerdown=e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();b.releasePointerCapture?.(e.pointerId);down('p'+e.pointerId,+b.dataset.k)};
 $('keys').onpointermove=e=>{const id='p'+e.pointerId;if(!held.has(id))return;const b=at(e);if(b&&keyNote(+b.dataset.k)!==held.get(id)&&held.get(id)>=0){up(id);down(id,+b.dataset.k)}};
 for(const x of['pointerup','pointercancel'])addEventListener(x,e=>up('p'+e.pointerId));
 $('keys').onkeydown=e=>{const b=e.target.closest('button');if(b&&(e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();down('k',+b.dataset.k)}};$('keys').onkeyup=()=>up('k');
-addEventListener('keydown',e=>{const i='asdfghjk'.indexOf(e.key.toLowerCase());if(i<0||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/select|input/i.test(e.target.tagName))return;down('c'+i,i)});
+$('keys').onclick=e=>{const b=e.target.closest('button');if(!b||e.detail||performance.now()-lastDown<700)return;down('r',+b.dataset.k);setTimeout(()=>up('r'),500)};   /* a screen reader's click comes with neither a finger nor a key */
+try{$('letters').checked=localStorage.getItem('rsi-letters')!=='0'}catch(e){}
+$('letters').onchange=e=>{try{localStorage.setItem('rsi-letters',e.target.checked?'1':'0')}catch(x){}};
+addEventListener('keydown',e=>{const i='asdfghjk'.indexOf(e.key.toLowerCase());if(i<0||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!$('letters').checked||/select|input/i.test(e.target.tagName)&&e.target.type!=='checkbox')return;down('c'+i,i)});
 addEventListener('keyup',e=>{const i='asdfghjk'.indexOf(e.key.toLowerCase());if(i>=0)up('c'+i)});addEventListener('blur',()=>[...held.keys()].forEach(up));
 
 /* ---- controls */
@@ -251,6 +264,8 @@ seg('depth',i=>{const s=next||song;depth=i+1;$('depthnote').textContent=DN[i];if
 seg('judge',i=>{const s=next||song;open=i;C.rsi_judge(i);if(untouched(s))s.same=!i;else if(writing(s)&&i)s.same=false;panel();codes()});
 seg('comp',i=>{const s=next||song;mult=[1,4,16][i];if(!untouched(s)&&writing(s)&&s.m!==mult)s.same=false;if(untouched(s)||writing(s))s.m=mult;codes()});
 $('space').oninput=e=>send({c:'space',v:+e.target.value});
+$('drums').oninput=e=>send({c:'drums',v:+e.target.value});
+for(const[i,m]of[['space',300],['lead',256],['drums',256]]){const f=()=>$(i).setAttribute('aria-valuetext',Math.round($(i).value*100/m)+'%');f();$(i).addEventListener('input',f)}
 $('lead').oninput=e=>send({c:'lead',v:+e.target.value});
 $('od').onclick=()=>{oct=Math.max(-1,oct-1);keys()};$('ou').onclick=()=>{oct=Math.min(1,oct+1);keys()};
 $('forget').onclick=()=>{C.rsi_forget();past=[];$('new').onclick()};
@@ -271,8 +286,8 @@ $('style').onchange=()=>{if(opening){opening=0;$('play').disabled=false}if(!play
 
 /* ---- codes and links. A link says which song and which version; opening it writes the song again, up to there */
 let opening=0;
-const HOME='https://claude.ai/artifact/N2UVFM8PbG6J7Kr6ysHRY6',inClaude=!!self.claude||self!==top;
-const linkOf=()=>{const v=typeof hear==='number'?hear:song.cur;return(inClaude?HOME:location.href.split('#')[0])+`#song-${song.code}-v${v}${song.m>1?'-x'+song.m:''}${hear==='twin'?'-copy':''}`};
+const HOME='@@HOME@@',inClaude=!!self.claude||self!==top;
+const linkOf=()=>{const v=typeof hear==='number'?hear:song.cur;return(inClaude||!location.protocol.startsWith('http')?HOME:location.href.split('#')[0])+`#song-${song.code}-v${v}${song.m>1?'-x'+song.m:''}${hear==='twin'?'-copy':''}`};
 function codes(){$('code').textContent=dashed(song.code);$('codenote').textContent=song.same?'The code writes this whole song again, here or on the FM-1. It holds the seed and the editors the song began with.'+(song.m>1?' On the FM-1 it gets 336 tries a version, so it will differ.':''):'You changed the rules during this song, or opened its judge, so the code gives the song as it would have been without that.'}
 let noteT=0;function note(t){$('note').textContent=t;clearTimeout(noteT);noteT=setTimeout(()=>$('note').textContent='',6000)}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);note(ok)}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();let y=false;try{y=document.execCommand('copy')}catch(e){}a.remove();y?note(ok):prompted(t)}}
@@ -288,7 +303,7 @@ async function openCode(code,v,m,tw){
  song.on=v>song.last;for(let i=1;i<=v;i++){C.rsi_version(i-1);for(let k=0;k<336*m;k+=48){C.rsi_run(48);if(k%192===0){$('status').textContent=`Writing the song again, version ${i} of ${v}.`;await new Promise(r=>setTimeout(r));if(opening!==me)return true}}
   song.v.push(snap());song.cur=i;vers();rings();chart()}
  opening=0;$('play').disabled=false;fresh();$('status').textContent=v?`Version ${v} of ${song.name} is ready. Press Play.`:`${song.name} is ready, from its first beep. Press Play.`;return true}
-$('codeform').onsubmit=e=>{e.preventDefault();openCode($('codein').value,0,1,false).then(y=>{if(y){$('codein').value='';$('codein').blur();scrollTo({top:0,behavior:'smooth'})}})};
+$('codeform').onsubmit=e=>{e.preventDefault();openCode($('codein').value,0,1,false).then(y=>{if(y){$('codein').value='';$('codein').blur();scrollTo({top:0,behavior:calm.matches?'auto':'smooth'})}})};
 function fromHash(){const h=/^#song-([0-9a-z]+?)(?:-v(\d+))?(?:-x(4|16))?(-copy)?$/i.exec(location.hash);if(h)openCode(h[1],Math.min(400,+(h[2]||0)),+(h[3]||1),!!h[4])}
 addEventListener('hashchange',fromHash);
 
@@ -308,18 +323,17 @@ async function saveFile(name,data){if(inClaude){const d=await claude.use('downlo
 async function save(kind){if(!tape||!tape.done)return;const name=tape.name+'.'+kind,data=kind==='wav'?wavBlob():new Blob(tape.mp3,{type:'audio/mpeg'});
  try{await saveFile(name,data);note('Saved '+name)}
  catch(e){note(e&&e.code==='declined'?'Not saved. The recording is still here.':'This viewer can’t save files. The recording is still here.')}}
-/* ---- the firmware travels as a zip with one file in it. Claude's viewer can't save a .fwsc: there the button links to the copy in the repo (download/), and the zip is the spare */
+/* ---- the firmware travels as a zip with one file in it. Claude's viewer can't save a .fwsc: there the link opens the copy in the repo (download/), and the zip is the spare */
 async function fwsc(z){const v=new DataView(z.buffer),at=30+v.getUint16(26,true)+v.getUint16(28,true),n=v.getUint32(18,true);
  return new Response(new Blob([z.subarray(at,at+n)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()}
-if(inClaude){$('fw').hidden=true;$('fwgh').hidden=$('fwzip').hidden=false;$('fwkind').textContent='.fwsc file from GitHub, sign in there first'}
-$('how').onclick=()=>$('install').scrollIntoView();
-$('fw').onclick=$('fwzip').onclick=async()=>{const say=t=>$('fwnote').textContent=t,z=Uint8Array.from(atob(FW),c=>c.charCodeAt(0));
- try{if(inClaude){await saveFile('rsi-fm1.zip',new Blob([z],{type:'application/zip'}));$('unzip').hidden=false;say('Saved rsi-fm1.zip. Unzip it to get rsi-fm1.fwsc.')}
-  else{await saveFile('rsi-fm1.fwsc',new Blob([await fwsc(z)],{type:'application/octet-stream'}));say('Saved rsi-fm1.fwsc')}}
+if(inClaude){$('spare').hidden=false;$('fw').target='_blank';$('fw').rel='noopener'}
+const zip=()=>Uint8Array.from(atob(FW),c=>c.charCodeAt(0)),say=t=>$('fwnote').textContent=t;
+$('fw').onclick=async e=>{if(inClaude)return;e.preventDefault();await saveFile('rsi-fm1.fwsc',new Blob([await fwsc(zip())],{type:'application/octet-stream'}));$('fw').textContent='Saved rsi-fm1.fwsc';setTimeout(()=>$('fw').textContent='Get FM-1 firmware',6000);$('install').scrollIntoView()};
+$('fwzip').onclick=async()=>{try{await saveFile('rsi-fm1.zip',new Blob([zip()],{type:'application/zip'}));say('Saved rsi-fm1.zip. Unzip it to get rsi-fm1.fwsc.')}
  catch(e){const c=e&&e.code;say(c==='declined'?'Not saved.':c==='rate_limited'?'A save is already waiting for an answer. Try again in a moment.':'This viewer can’t save files. Open this page in a browser on a computer to download it.')}};
 $('mp3').onclick=()=>save('mp3');$('wav').onclick=()=>save('wav');$('wav').hidden=inClaude;
 
-C.rsi_init(newSeed());song=compose(newSeed());fresh();new ResizeObserver(chart).observe($('chart'));requestAnimationFrame(draw);
+@@SW@@C.rsi_init(newSeed());song=compose(newSeed());fresh();new ResizeObserver(chart).observe($('chart'));requestAnimationFrame(draw);
 $('status').textContent='A song is ready. It starts as one beep, then rewrites its notes, its sounds and the editor that does the rewriting.';fromHash();
 if(self.RSI_TEST)self.RSI_TEST({onPos,get out(){return mainOut},get song(){return song},get past(){return past}});
 }

@@ -25,6 +25,7 @@ static void app_idle(void);
 static void keys_poll(void);
 #define RSI_IDLE() keys_poll()
 #include "rsi_play.h"
+#include "rsi_icon.h"
 
 static volatile uint32_t cpu_now, cpu_peak, cpu_over;    /* the audio interrupt's time, % of what it has; blocks late */
 static void app_audio(int32_t *out, uint32_t n)
@@ -493,9 +494,13 @@ static void app_main(void)
     }
     if (book.ver != 2u) { memset(&book, 0, sizeof book); book.ver = 2u; }
     lcd_fill(0, 0, 240, 240, C_BG);
-    text_box(0, 84, 240, &FONT_L, "RSI-1", C_NEW, 1);
-    text_box(0, 122, 240, &FONT_S, "a synth that improves itself", C_SOFT, 1);
-    text_box(0, 150, 240, &FONT_S, APP_VER " beta", C_SUN, 1);
+    cv_begin(ICON_W, ICON_W, C_BG);
+    for (i = 0; i < ICON_W * ICON_W; i++)
+        cv_pset((int32_t)(i % ICON_W), (int32_t)(i / ICON_W), ICON_PAL[ICON_PX[i >> 1] >> (i & 1u ? 0 : 4) & 15u]);
+    cv_blit((240u - ICON_W) / 2u, 24);
+    text_box(0, 134, 240, &FONT_L, "RSI-1", C_NEW, 1);
+    text_box(0, 172, 240, &FONT_S, "a synth that improves itself", C_SOFT, 1);
+    text_box(0, 198, 240, &FONT_S, APP_VER " beta", C_SUN, 1);
     if (blob_load(DICE_BLOB, &dice, sizeof dice) == 0) entropy ^= dice;   /* the last start's: no two starts alike */
     for (i = 0; i < 160u && (i < 60u || !(fm1_in.notes | fm1_in.buttons)); i++) {   /* gathers noise for the first song's seed; a key skips the rest */
         platform_poll();

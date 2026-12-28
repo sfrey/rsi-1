@@ -80,7 +80,7 @@ static cpatch_t keyc;                           /* the sound under your fingers 
 static volatile uint32_t show_cur, show_pending, playing, stop_req;
 static volatile uint32_t play_step;             /* 0..63 in the loop */
 static volatile uint32_t play_section;          /* sections begun since play_start */
-static volatile int32_t mix_space = 300, mix_level[4] = {256, 256, 256, 256};   /* lead chords bass drums, Q8 */
+static volatile int32_t mix_space = 300, mix_level[4] = {256, 256, 256, 204};   /* lead chords bass drums, Q8 */
 static uint32_t step_pos, step_len = 5000, ending;   /* in frames */
 static volatile uint32_t hit_bits;              /* what was struck since the screen last looked: bit part */
 static uint32_t kick_t = ~0u, snare_t = ~0u, hat_t = ~0u, kick_ph, snare_ph, nseed = 0xACE1u;

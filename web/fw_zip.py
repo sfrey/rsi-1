@@ -10,11 +10,13 @@ VERSION = re.search(r'^VERSION = "([^"]+)"', (ROOT / "tools/build.py").read_text
 
 
 def pack():
-    out = ROOT / "build/rsi-fm1.zip"
+    out, fwsc = ROOT / "build/rsi-fm1.zip", ROOT / "build/rsi-fm1.fwsc"
+    if not fwsc.exists():
+        fwsc = ROOT / "download/rsi-fm1.fwsc"
     with zipfile.ZipFile(out, "w") as z:
         info = zipfile.ZipInfo("rsi-fm1.fwsc", (2026, 1, 1, 0, 0, 0))
         info.external_attr = 0o644 << 16
-        z.writestr(info, (ROOT / "build/rsi-fm1.fwsc").read_bytes(), zipfile.ZIP_DEFLATED, 9)
+        z.writestr(info, fwsc.read_bytes(), zipfile.ZIP_DEFLATED, 9)
     return out.read_bytes()
 
 
