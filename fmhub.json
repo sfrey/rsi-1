@@ -1,0 +1,12 @@
+{
+  "what": "A synth that writes a song by rewriting it: it starts as one beep, and while it plays, the notes, the sounds and the editor that does the rewriting all improve. Twelve styles from house to shoegaze and bossa, a songbook, and song codes to share. A browser studio runs the same code.",
+  "displayname": "RSI-1",
+  "author": "sfrey",
+  "kinds": [
+    "synth"
+  ],
+  "play": "https://sfrey.github.io/rsi-1/",
+  "image": "assets/hub-card.png",
+  "color": "#FF7A59",
+  "verify": "hub-22b1027b"
+}
